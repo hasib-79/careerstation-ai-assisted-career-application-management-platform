@@ -1,0 +1,9 @@
+## CareerStation — AI-Assisted Career & Application Management Platform
+
+**CareerStation** — A personal career management workspace that helps users organize job applications, create tailored CVs, monitor application progress, and manage their professional information in one place.
+
+- **Technologies:** Next.js, TypeScript, MongoDB, Mongoose, Better Auth, Tailwind CSS, and Gemini AI.
+- Implemented secure authentication, user-specific data access, and a personalized dashboard featuring application statistics, status tracking, and follow-up management.
+- Developed an interactive CV builder with reusable profile information, AI-assisted professional summary generation, and downloadable ATS-friendly PDF resumes.
+- Implemented saved CV versions to preserve tailored resumes for different job applications.
+- Strengthened API security with request rate limiting, request payload size validation, and private, non-cacheable responses to protect user-specific data and prevent unintended caching.

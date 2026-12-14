@@ -1,5 +1,5 @@
 {
-  "name": "job-search-saas",
+  "name": "careerstation",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,17 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.18",
+    "@google/genai": "^3.6.0",
+    "@react-pdf/renderer": "^4.9.0",
+    "better-auth": "^1.7.18",
+    "lucide-react": "^1.61.0",
+    "mongodb": "^7.8.0",
+    "mongoose": "^9.12.0",
     "next": "16.4.3",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
