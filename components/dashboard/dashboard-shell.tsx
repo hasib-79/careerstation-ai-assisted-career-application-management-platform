@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -42,6 +43,21 @@ const navigation = [
     },
 ];
 
+// Generate initials from the user's name, falling back to their email.
+function getUserInitials(name?: string | null, email?: string | null) {
+    const value = name?.trim() || email?.trim() || "";
+
+    if (!value) return "U";
+
+    const parts = value.split(/\s+/).filter(Boolean);
+
+    if (parts.length > 1) {
+        return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+
+    return value.slice(0, 2).toUpperCase();
+}
+
 function Sidebar({
     onNavigate,
 }: {
@@ -50,10 +66,18 @@ function Sidebar({
     onNavigate?: () => void;
 }) {
     const pathName = usePathname();
-
     const router = useRouter();
+
     const [isSigningOut, setIsSigningOut] = useState(false);
     const [signOutError, setSignOutError] = useState("");
+
+    // Retrieve the currently authenticated user's session.
+    const { data: session } = authClient.useSession();
+
+    const userInitials = getUserInitials(
+        session?.user?.name,
+        session?.user?.email
+    );
 
     async function handleSignOut() {
         setIsSigningOut(true);
@@ -105,8 +129,6 @@ function Sidebar({
                     {navigation.map((item) => {
                         const Icon = item.icon;
 
-                        // The dashboard is highlighted by default.
-                        // Route-aware active styling can be added as pages are implemented.
                         const isActive = item.href === pathName;
 
                         return (
@@ -116,8 +138,8 @@ function Sidebar({
                                 onClick={onNavigate}
                                 aria-current={isActive ? "page" : undefined}
                                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive
-                                    ? "bg-indigo-50 text-indigo-700"
-                                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                                        ? "bg-indigo-50 text-indigo-700"
+                                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                                     }`}
                             >
                                 <Icon size={19} strokeWidth={1.8} />
@@ -132,7 +154,7 @@ function Sidebar({
             <div className="mt-auto border-t border-slate-100 p-4">
                 <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
-                        HR
+                        {userInitials}
                     </div>
 
                     <div className="min-w-0">
@@ -195,7 +217,6 @@ export default function DashboardShell({
 
                     <button
                         type="button"
-                        // Toggle the drawer without losing the current component state.
                         onClick={() => setMobileMenuOpen((open) => !open)}
                         aria-label={
                             mobileMenuOpen ? "Close navigation" : "Open navigation"
