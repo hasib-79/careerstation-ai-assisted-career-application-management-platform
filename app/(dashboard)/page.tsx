@@ -1,3 +1,5 @@
+// Dashboard data requires request-time authentication and database access.
+export const instant = false;
 
 import type { ReactNode } from "react";
 import {

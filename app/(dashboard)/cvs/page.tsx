@@ -1,5 +1,8 @@
 import SavedCVList from "@/components/cv-builder/saved-cv-list";
 
+// Saved CVs require request-time authentication and database access.
+export const instant = false;
+
 import { connectDB } from "@/lib/db";
 import { requireSession } from "@/lib/auth-guard";
 
