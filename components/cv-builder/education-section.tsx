@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
@@ -16,6 +15,7 @@ export default function EducationSection({
 }: EducationSectionProps) {
   function addEducation() {
     const newEducation: CVEducation = {
+      // Generate a stable identifier for React list rendering and entry updates.
       id: crypto.randomUUID(),
       degree: "",
       field: "",
@@ -27,6 +27,7 @@ export default function EducationSection({
     onEducationChange([...education, newEducation]);
   }
 
+  // Update only the matching entry while preserving all other education records.
   function updateEducation(
     id: string,
     field: keyof CVEducation,
@@ -197,6 +198,8 @@ export default function EducationSection({
                         ? {
                             ...entry,
                             isCurrent,
+                            // A current qualification has no end year; restore
+                            // the previous value only when the checkbox is unchecked.
                             endYear: isCurrent
                               ? undefined
                               : entry.endYear,

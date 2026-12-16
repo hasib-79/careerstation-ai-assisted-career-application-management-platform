@@ -3,6 +3,7 @@ import type {
   ContactType,
 } from "@/types/application";
 
+// Centralized status options used across application forms and filters.
 export const applicationStatuses: ApplicationStatus[] = [
   "To Apply",
   "Applied",
@@ -16,6 +17,7 @@ export const applicationStatuses: ApplicationStatus[] = [
   "Closed",
 ];
 
+// Available contact roles for recording who the applicant communicates with.
 export const contactTypes: ContactType[] = [
   "None",
   "Recruiter",

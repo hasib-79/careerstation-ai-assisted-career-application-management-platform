@@ -25,6 +25,7 @@ export default function SignUpForm() {
         setIsLoading(true);
 
         try {
+            // Delegate account creation and session handling to Better Auth.
             const { error } = await authClient.signUp.email({
                 name,
                 email,
@@ -32,6 +33,7 @@ export default function SignUpForm() {
             });
 
             if (error) {
+                // Display the authentication error without exposing internal details.
                 setError(error.message || "Unable to create your account.");
                 return;
             }
@@ -44,8 +46,10 @@ export default function SignUpForm() {
             router.push("/");
             router.refresh();
         } catch {
+            // Handle unexpected failures that occur outside the normal auth response.
             setError("Something went wrong. Please try again.");
         } finally {
+            // Restore the submit button whether registration succeeds or fails.
             setIsLoading(false);
         }
     }

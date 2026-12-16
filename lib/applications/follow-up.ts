@@ -11,6 +11,7 @@ export function getFollowUpStatus(
 
   const followUp = new Date(`${followUpDate}T00:00:00`);
 
+  // Ignore invalid dates instead of assigning an incorrect follow-up status.
   if (Number.isNaN(followUp.getTime())) return null;
 
   if (followUp < today) return "Overdue";

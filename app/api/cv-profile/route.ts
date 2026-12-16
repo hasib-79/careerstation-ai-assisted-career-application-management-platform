@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 
 import { connectDB } from "@/lib/db";
@@ -21,6 +20,7 @@ export async function GET() {
 
     await connectDB();
 
+    // Retrieve only the CV profile belonging to the authenticated user.
     const profile = await CVProfileModel.findOne({
       user: session.user.id,
     });
@@ -29,6 +29,7 @@ export async function GET() {
       return NextResponse.json(
         { profile: null },
         {
+          // CV profile data is private and should never be stored in shared caches.
           headers: {
             "Cache-Control": "private, no-store",
           },
@@ -36,6 +37,7 @@ export async function GET() {
       );
     }
 
+    // Remove internal MongoDB fields before exposing the profile through the API.
     const {
       _id,
       user: _user,
@@ -46,6 +48,7 @@ export async function GET() {
     return NextResponse.json(
       {
         profile: {
+          // Convert the MongoDB ObjectId into a string for client-side use.
           id: _id.toString(),
           ...profileData,
         },
@@ -77,6 +80,7 @@ export async function PATCH(request: Request) {
       );
     }
 
+    // Limit the request size before parsing user-submitted CV data.
     const bodyResult = await readJsonBody(request, 128 * 1024);
 
     if (!bodyResult.success) {
@@ -86,6 +90,7 @@ export async function PATCH(request: Request) {
       );
     }
 
+    // Validate the submitted profile against the shared CV profile schema.
     const validation = cvProfileSchema.safeParse(bodyResult.data);
 
     if (!validation.success) {
@@ -101,6 +106,7 @@ export async function PATCH(request: Request) {
     await connectDB();
 
     // The authenticated user ID determines ownership, never the request body.
+    // Upsert creates the profile if it does not exist or updates the existing one.
     const profile = await CVProfileModel.findOneAndUpdate(
       { user: session.user.id },
       { $set: validation.data },
@@ -119,6 +125,7 @@ export async function PATCH(request: Request) {
       );
     }
 
+    // Exclude internal database fields so the response contains only client-relevant data.
     const {
       _id,
       user: _user,

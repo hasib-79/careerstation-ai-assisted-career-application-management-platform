@@ -43,6 +43,7 @@ type FormValues = {
   notes: string;
 };
 
+// Shared defaults keep the create form and missing edit fields consistent.
 const emptyForm: FormValues = {
   company: "",
   role: "",
@@ -62,6 +63,8 @@ export default function ApplicationForm({
   onSubmit,
   onClose,
 }: ApplicationFormProps) {
+  // Populate the form from an existing application when editing;
+  // otherwise, initialize every field with its default value.
   const [form, setForm] = useState<FormValues>(() => ({
     company: application?.company ?? emptyForm.company,
     role: application?.role ?? emptyForm.role,
@@ -85,6 +88,8 @@ export default function ApplicationForm({
 
   const isEditing = Boolean(application);
 
+  // Generic field updates preserve the relationship between each field's
+  // key and its corresponding value type, avoiding mismatched assignments.
   function updateField<K extends keyof FormValues>(
     field: K,
     value: FormValues[K]
@@ -101,6 +106,7 @@ export default function ApplicationForm({
     }));
   }
 
+  // Keep the submission checkbox and application status synchronized.
   function handleAppliedChange(applied: boolean) {
     setForm((current) => ({
       ...current,
@@ -116,6 +122,8 @@ export default function ApplicationForm({
     }));
   }
 
+  // Any status other than To Apply represents an opportunity that has
+  // progressed beyond the unsubmitted stage.
   function handleStatusChange(status: ApplicationStatus) {
     setForm((current) => {
       const applied = status !== "To Apply";
@@ -142,6 +150,7 @@ export default function ApplicationForm({
       nextErrors.role = "Job role is required.";
     }
 
+    // An application date is mandatory only after submission is recorded.
     if (form.applied && !form.applicationDate) {
       nextErrors.applicationDate =
         "Enter the date you submitted your application.";
@@ -151,6 +160,7 @@ export default function ApplicationForm({
       try {
         const url = new URL(form.jobUrl);
 
+        // Accept only web URLs rather than other URL protocols.
         if (!["http:", "https:"].includes(url.protocol)) {
           throw new Error("Invalid protocol");
         }
@@ -159,6 +169,8 @@ export default function ApplicationForm({
       }
     }
 
+    // Date inputs use YYYY-MM-DD, so string comparison preserves
+    // chronological ordering without converting values into Date objects.
     if (
       form.applicationDate &&
       form.followUpDate &&
@@ -177,10 +189,13 @@ export default function ApplicationForm({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    // Prevent duplicate submissions and stop if client-side validation fails.
     if (isSubmitting || !validateForm()) {
       return;
     }
 
+    // Normalize optional fields and preserve the original ID and creation
+    // timestamp when editing instead of treating the record as new.
     const updatedApplication: JobApplication = {
       id: application?.id ?? crypto.randomUUID(),
       company: form.company.trim(),
@@ -203,6 +218,7 @@ export default function ApplicationForm({
     setSubmitError("");
 
     try {
+      // Delegate persistence to the parent component, which handles the API request.
       await onSubmit(updatedApplication);
     } catch (error) {
       setSubmitError(

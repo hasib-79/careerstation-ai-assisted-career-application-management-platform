@@ -59,6 +59,8 @@ function SectionHeading({
   );
 }
 
+// Parse date-only values at midnight to avoid displaying a different day
+// because of timezone conversion.
 function formatDate(date: string) {
   return new Date(`${date.slice(0, 10)}T00:00:00`).toLocaleDateString(
     "en-US",
@@ -70,6 +72,7 @@ function formatDate(date: string) {
   );
 }
 
+// Build a compact company identifier for the recent-application avatar.
 function getInitials(company: string) {
   return company
     .trim()
@@ -87,11 +90,13 @@ const avatarColors = [
 ];
 
 export default async function DashboardPage() {
-  // Always scope the query to the currently authenticated user.
+  // Require authentication before accessing any user-specific dashboard data.
   const session = await requireSession();
 
   await connectDB();
 
+  // Fetch only this user's applications, with the newest records first.
+  // lean() returns plain objects instead of full Mongoose documents.
   const records = await Application.find({
     user: session.user.id,
   })
@@ -115,6 +120,7 @@ export default async function DashboardPage() {
     createdAt: new Date(application.createdAt).toISOString(),
   }));
 
+  // Count submitted applications rather than including opportunities still marked "To Apply".
   const totalApplications = applications.filter(
     (application) => application.applied
   ).length;
@@ -127,6 +133,7 @@ export default async function DashboardPage() {
     (application) => application.status === "Offer"
   ).length;
 
+  // Applied and Viewed applications are treated as awaiting an employer response.
   const awaitingResponseCount = applications.filter(
     (application) =>
       application.status === "Applied" || application.status === "Viewed"
@@ -164,6 +171,7 @@ export default async function DashboardPage() {
   ];
 
   // The database query is newest-first, so the first four are the latest records.
+  // Add presentation-only values without changing the underlying application data.
   const recentApplications = applications.slice(0, 4).map((application, index) => ({
     ...application,
     initials: getInitials(application.company),
@@ -227,6 +235,7 @@ export default async function DashboardPage() {
         })}
       </section>
 
+      {/* Reuse the shared follow-up component with the same user-scoped data. */}
       <FollowUpOverview applications={applications} />
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
@@ -409,5 +418,3 @@ export default async function DashboardPage() {
     </div>
   );
 }
-
-// Description: An AI-assisted career and application management platform built with Next.js, TypeScript, MongoDB, and Gemini AI

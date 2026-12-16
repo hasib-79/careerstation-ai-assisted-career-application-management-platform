@@ -1,3 +1,4 @@
+
 import {
   CalendarDays,
   UserRound,
@@ -32,6 +33,7 @@ export default function ApplicationCard({
   onEdit,
   onDelete
 }: ApplicationCardProps) {
+  // Build a readable contact label while accounting for missing contact details.
   const contactLabel =
     application.contactType === "None"
       ? "No contact added"
@@ -94,6 +96,7 @@ export default function ApplicationCard({
         </div>
       </div>
 
+      {/* Show follow-up information only when a follow-up date exists. */}
       {application.followUpDate && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-gray-500">

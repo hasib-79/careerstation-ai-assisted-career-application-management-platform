@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 
 import type {
@@ -21,6 +20,7 @@ const skillCategoryLabels: Record<CVSkillCategory, string> = {
   "Core Concepts": "Core Concepts",
 };
 
+// Derive the rendering order from the label configuration so both stay in sync.
 const skillCategories = Object.keys(
   skillCategoryLabels
 ) as CVSkillCategory[];
@@ -64,8 +64,6 @@ function Section({
   );
 }
 
-
-
 function AdditionalItemText({
   item,
 }: {
@@ -105,8 +103,6 @@ function AdditionalItemText({
   );
 }
 
-
-
 export default function CVPreview({
   profile,
   summary,
@@ -114,6 +110,7 @@ export default function CVPreview({
 }: CVPreviewProps) {
   const { personalDetails } = profile;
 
+  // Collect optional sections under shared headings for consistent rendering.
   const additionalGroups = [
     { title: "Certifications", items: profile.certifications },
     { title: "Awards", items: profile.awards },
@@ -129,6 +126,8 @@ export default function CVPreview({
   const hasAdditionalInformation =
     visibleLanguages.length > 0 || additionalGroups.length > 0;
 
+  // Build the contact list dynamically so only populated fields appear
+  // and separators can be positioned between the remaining items.
   const contactItems: {
     key: string;
     value: string;
@@ -174,6 +173,8 @@ export default function CVPreview({
     });
   }
 
+  // Exclude completely empty form entries while retaining partially
+  // completed entries that already contain meaningful information.
   const visibleExperience = profile.experience.filter(
     (item) =>
       item.company.trim() ||
@@ -427,10 +428,7 @@ export default function CVPreview({
           </Section>
         )}
 
-        {/* Compact additional information */}
-
         {/* Additional information with individually grouped entries */}
-
         {hasAdditionalInformation && (
           <Section title="Additional Information">
             {profile.languages.length > 0 && (
@@ -475,8 +473,6 @@ export default function CVPreview({
             ))}
           </Section>
         )}
-
-
       </article>
     </div>
   );

@@ -1,4 +1,4 @@
-
+// Reusable placeholder that mimics the shape of content while it loads.
 function Skeleton({
   className,
 }: {
@@ -12,6 +12,7 @@ function Skeleton({
   );
 }
 
+// Matches the layout of a dashboard statistic card.
 function StatCardSkeleton() {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -26,6 +27,8 @@ function StatCardSkeleton() {
   );
 }
 
+// Provides separate desktop-table and mobile-card placeholders
+// to match the responsive layout of the actual recent applications section.
 function RecentApplicationsSkeleton() {
   return (
     <section className="min-w-0 xl:col-span-2">
@@ -88,6 +91,7 @@ export default function DashboardLoading() {
       aria-label="Loading dashboard"
       className="space-y-8"
     >
+      {/* Announces the loading state to assistive technologies. */}
       <span className="sr-only">Loading dashboard...</span>
 
       {/* Dashboard heading */}

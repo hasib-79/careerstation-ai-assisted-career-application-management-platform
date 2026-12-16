@@ -1,4 +1,3 @@
-
 import { NextRequest } from "next/server";
 
 import { connectDB } from "@/lib/db";
@@ -22,11 +21,13 @@ export async function GET() {
 
     await connectDB();
 
+    // Scope the database query to the authenticated user to keep records private.
     const applications = await Application.find({
       user: session.user.id,
     }).sort({ createdAt: -1 });
 
     // Convert MongoDB documents into the shape expected by the frontend.
+    // ObjectIds and Dates are serialized into JSON-friendly string values.
     const serializedApplications = applications.map((application) => ({
       id: application._id.toString(),
       company: application.company,
@@ -48,6 +49,7 @@ export async function GET() {
         applications: serializedApplications,
       },
       {
+        // Prevent private application data from being stored in shared caches.
         headers: {
           "Cache-Control": "private, no-store",
         },
@@ -76,6 +78,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Limit the incoming payload size before parsing and validating it.
     const bodyResult = await readJsonBody(request, 64 * 1024);
 
     if (!bodyResult.success) {
@@ -85,6 +88,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate submitted fields against the shared application schema.
     const validation = applicationSchema.safeParse(bodyResult.data);
 
     if (!validation.success) {
@@ -129,6 +133,7 @@ export async function POST(request: NextRequest) {
       {
         status: 201,
         headers: {
+          // Keep the newly created user's application data out of shared caches.
           "Cache-Control": "private, no-store",
         },
       }

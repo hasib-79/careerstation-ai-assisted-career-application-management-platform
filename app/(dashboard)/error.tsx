@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -13,6 +12,7 @@ export default function DashboardError({
 }) {
   useEffect(() => {
     // Log the error for debugging without exposing details to the user.
+    // The effect runs again when the error instance changes.
     console.error("Dashboard error:", error);
   }, [error]);
 
@@ -34,6 +34,7 @@ export default function DashboardError({
 
         <button
           type="button"
+          // Ask Next.js to retry rendering the route segment.
           onClick={() => reset()}
           className="mt-6 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         >

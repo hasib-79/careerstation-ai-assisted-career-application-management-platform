@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
@@ -20,6 +19,7 @@ export default function ExperienceSection({
 }: ExperienceSectionProps) {
   function addExperience() {
     const newExperience: CVExperience = {
+      // Generate a stable identifier for React list rendering and entry updates.
       id: crypto.randomUUID(),
       company: "",
       role: "",
@@ -32,6 +32,7 @@ export default function ExperienceSection({
     onExperienceChange([...experience, newExperience]);
   }
 
+  // Update only the matching experience entry without mutating the original array.
   function updateExperience(
     id: string,
     field: keyof CVExperience,
@@ -235,6 +236,8 @@ export default function ExperienceSection({
                           ? {
                             ...entry,
                             isCurrent,
+                            // An ongoing role has no end date, so clear any
+                            // previously entered date when it becomes current.
                             endDate: isCurrent ? "" : entry.endDate,
                           }
                           : entry

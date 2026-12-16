@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 
 import {
@@ -281,6 +280,7 @@ function BulletList({
     items: string[];
     indent?: boolean;
 }) {
+    // Ignore blank entries so empty form rows never appear as PDF bullets.
     const validItems = items.filter((item) => item.trim());
 
     if (!validItems.length) return null;
@@ -308,6 +308,8 @@ function AdditionalItems({
     return (
         <>
             {items.map((item) => (
+                // Keep each additional-information entry together when possible
+                // instead of splitting its title and details across PDF pages.
                 <View key={item.id} style={styles.additionalItem} wrap={false}>
                     <Text style={styles.additionalItemTitle}>
                         {item.title}
@@ -368,6 +370,8 @@ export default function CVPDFDocument({
 }: CVPDFDocumentProps) {
     const { personalDetails } = profile;
 
+    // Exclude completely empty experience rows while retaining partially
+    // completed entries that contain meaningful information.
     const visibleExperience = profile.experience.filter(
         (item) =>
             item.company.trim() ||
@@ -399,10 +403,13 @@ export default function CVPDFDocument({
         (language) => language.name.trim()
     );
 
+    // Keep only skill categories that contain at least one non-empty skill.
     const visibleSkills = Object.entries(profile.skills).filter(
         ([, skills]) => skills.some((skill) => skill.trim())
     );
 
+    // Build one contact list so empty fields are omitted and separators
+    // can be placed consistently between the remaining items.
     const contactItems = [
         {
             key: "location",
@@ -444,6 +451,8 @@ export default function CVPDFDocument({
     const hasProjects = visibleProjects.length > 0;
     const hasSkills = visibleSkills.length > 0;
 
+    // Group related optional entries under shared headings, then remove
+    // empty entries and categories to avoid blank sections in the PDF.
     const additionalGroups = [
         { title: "Certifications", items: profile.certifications },
         { title: "Awards", items: profile.awards },

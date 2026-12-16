@@ -1,4 +1,3 @@
-
 "use client";
 
 import type {
@@ -6,6 +5,7 @@ import type {
   CVLanguageProficiency,
 } from "@/types/cv";
 
+// Centralize proficiency options so every language entry uses the same levels.
 const proficiencyLevels: CVLanguageProficiency[] = [
   "Native",
   "Fluent",
@@ -25,6 +25,7 @@ export default function LanguagesSection({
 }: LanguagesSectionProps) {
   function addLanguage() {
     const newLanguage: CVLanguage = {
+      // Provide a stable identifier for rendering and updating individual entries.
       id: crypto.randomUUID(),
       name: "",
       proficiency: undefined,
@@ -33,6 +34,7 @@ export default function LanguagesSection({
     onLanguagesChange([...languages, newLanguage]);
   }
 
+  // Generic field typing ensures each field receives a value matching its own type.
   function updateLanguage<K extends keyof CVLanguage>(
     id: string,
     field: K,

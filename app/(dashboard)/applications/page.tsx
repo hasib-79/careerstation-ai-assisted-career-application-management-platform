@@ -1,4 +1,3 @@
-
 import { BriefcaseBusiness } from "lucide-react";
 
 import ApplicationList from "@/components/applications/application-list";
@@ -7,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import Application from "@/models/application.model";
 import type { JobApplication } from "@/types/application";
 
+// This page needs request-time authentication and database access.
 export const instant = false;
 
 export default async function ApplicationsPage() {
@@ -16,6 +16,7 @@ export default async function ApplicationsPage() {
   await connectDB();
 
   // Always scope the query to the authenticated user.
+  // Sorting and lean() keep the result read-only and ordered by newest first.
   const records = await Application.find({
     user: session.user.id,
   }).sort({ createdAt: -1 }).lean();

@@ -11,16 +11,20 @@ import CVVersionModel from "@/models/cv-version.model";
 import type { CVProfile, CVVersion } from "@/types/cv";
 
 export default async function SavedCVsPage() {
+  // Protect the page and use the authenticated user's ID to scope the database query.
   const session = await requireSession();
 
   await connectDB();
 
+  // Retrieve only this user's saved CV versions, newest first.
+  // lean() returns plain objects because this page only needs to read the records.
   const savedVersions = await CVVersionModel.find({
     user: session.user.id,
   })
     .sort({ createdAt: -1 })
     .lean();
 
+  // Convert MongoDB-specific values into the serializable shape expected by the client component.
   const versions: CVVersion[] = savedVersions.map((version) => ({
     id: version._id.toString(),
     title: version.title,

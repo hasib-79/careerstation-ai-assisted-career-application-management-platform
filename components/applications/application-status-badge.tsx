@@ -1,4 +1,3 @@
-
 import type { ApplicationStatus } from "@/types/application";
 
 type ApplicationStatusBadgeProps = {

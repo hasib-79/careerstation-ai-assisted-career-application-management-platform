@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 // Keep these values aligned with the application's existing TypeScript types.
@@ -25,6 +24,8 @@ const contactTypes = [
 ] as const;
 
 // Accept an empty form field as undefined for optional values.
+// This lets browser form inputs use empty strings without treating them
+// as meaningful values in the validated application data.
 function optionalText(maxLength: number) {
   return z.preprocess(
     (value) => (value === "" ? undefined : value),
@@ -33,6 +34,7 @@ function optionalText(maxLength: number) {
 }
 
 // Validate actual calendar dates in YYYY-MM-DD format.
+// Checking the resulting UTC date prevents invalid dates such as February 30.
 function isValidDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
 
@@ -50,11 +52,14 @@ function isValidDate(value: string): boolean {
   );
 }
 
+// Normalize empty date fields before applying calendar-date validation.
 const optionalDate = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z.string().refine(isValidDate, "Enter a valid date.").optional()
 );
 
+// Restrict external job links to HTTP(S) URLs rather than accepting
+// arbitrary URL schemes.
 const optionalUrl = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z
@@ -92,6 +97,8 @@ const applicationFieldsSchema = z.object({
 
   notes: optionalText(2000),
 });
+
+// Validate relationships between fields in addition to their individual values.
 export const applicationSchema = applicationFieldsSchema.superRefine((data, ctx) => {
   // An application marked as submitted must have an application date.
   if (data.applied && !data.applicationDate) {

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// Validate optional URLs while allowing empty strings from form inputs.
+// URL parsing also ensures that only HTTP and HTTPS protocols are accepted.
 const optionalUrlSchema = z
   .string()
   .trim()
@@ -18,6 +20,7 @@ const optionalUrlSchema = z
     { message: "Enter a valid HTTP or HTTPS URL." }
   );
 
+// CV experience dates use year-month precision rather than full calendar dates.
 const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, {
   message: "Use the YYYY-MM format.",
 });
@@ -35,6 +38,7 @@ const experienceSchema = z
       .min(1, "Add at least one activity."),
   })
   .superRefine((experience, context) => {
+    // Current roles must not have an end date.
     if (experience.isCurrent) {
       if (experience.endDate !== "") {
         context.addIssue({
@@ -46,6 +50,7 @@ const experienceSchema = z
       return;
     }
 
+    // Validate the end date only for completed roles.
     const endDateResult = monthSchema.safeParse(experience.endDate);
 
     if (!endDateResult.success) {
@@ -78,6 +83,7 @@ const educationSchema = z
     isCurrent: z.boolean(),
   })
   .superRefine((education, context) => {
+    // A current education entry cannot have a completed end year.
     if (education.isCurrent && education.endYear !== undefined) {
       context.addIssue({
         code: "custom",
@@ -86,6 +92,7 @@ const educationSchema = z
       });
     }
 
+    // Completed education entries must include their end year.
     if (!education.isCurrent && education.endYear === undefined) {
       context.addIssue({
         code: "custom",
@@ -141,6 +148,8 @@ const languageSchema = z.object({
     .optional(),
 });
 
+// Validate the complete reusable CV profile before it is saved or used
+// as the source data for generating a job-specific CV.
 export const cvProfileSchema = z
   .object({
     personalDetails: z.object({
@@ -173,6 +182,8 @@ export const cvProfileSchema = z
     volunteering: z.array(additionalItemSchema),
   })
   .superRefine((profile, context) => {
+    // Prevent contradictory profile data when the user indicates
+    // that they have no professional experience.
     if (profile.noProfessionalExperience && profile.experience.length > 0) {
       context.addIssue({
         code: "custom",
@@ -183,6 +194,9 @@ export const cvProfileSchema = z
     }
   });
 
+// Contains only the job-specific information needed for CV generation.
+// Keeping it separate from the reusable profile allows one profile
+// to support multiple target roles.
 export const cvGenerationInputSchema = z.object({
   targetRole: z
     .string()
@@ -196,6 +210,7 @@ export const cvGenerationInputSchema = z.object({
     .max(10000),
 });
 
+// Validate the complete payload required to create a saved CV version.
 export const cvVersionCreateSchema = z.object({
   profile: cvProfileSchema,
   generationInput: cvGenerationInputSchema,

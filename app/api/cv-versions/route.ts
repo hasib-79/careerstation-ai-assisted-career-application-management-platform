@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 
 import { getSession } from "@/lib/auth-guard";
@@ -21,12 +20,14 @@ export async function GET() {
 
     await connectDB();
 
+    // Scope the query to the authenticated user to prevent access to other users' CV versions.
     const versions = await CVVersionModel.find({
       user: session.user.id,
     })
       .sort({ createdAt: -1 })
       .lean();
 
+    // Convert MongoDB documents into plain API response objects with serializable IDs and dates.
     const serializedVersions = versions.map((version) => ({
       id: version._id.toString(),
       title: version.title,
@@ -42,6 +43,7 @@ export async function GET() {
         versions: serializedVersions,
       },
       {
+        // Prevent private, user-specific CV data from being stored in shared caches.
         headers: {
           "Cache-Control": "private, no-store",
         },
@@ -79,6 +81,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validate untrusted request data before using it to create a database record.
     const validation = cvVersionCreateSchema.safeParse(bodyResult.data);
 
     if (!validation.success) {
@@ -98,6 +101,8 @@ export async function POST(request: Request) {
     // Generate a readable title without requiring another form field.
     const title = `${generationInput.targetRole} CV`.slice(0, 150);
 
+    // Store the profile and generated content together so future profile edits
+    // do not change an already saved CV version.
     const version = await CVVersionModel.create({
       user: session.user.id,
       title,

@@ -24,6 +24,11 @@ export interface IApplication {
   updatedAt: Date;
 }
 
+/**
+ * Validates strict YYYY-MM-DD dates, including calendar validity.
+ * The ISO round-trip check prevents JavaScript from accepting
+ * invalid dates by automatically rolling them into the next month.
+ */
 function isValidDateString(value?: string): boolean {
   if (!value) return false;
 
@@ -131,6 +136,7 @@ const applicationSchema = new Schema<IApplication>(
     },
   },
   {
+    // Automatically maintains createdAt and updatedAt timestamps.
     timestamps: true,
   }
 );
@@ -201,11 +207,14 @@ applicationSchema.pre("validate", function () {
 });
 
 // Speeds up common queries scoped to a particular user.
+// Compound indexes support filtering and sorting without scanning
+// every application document in the collection.
 applicationSchema.index({ user: 1, createdAt: -1 });
 applicationSchema.index({ user: 1, status: 1 });
 applicationSchema.index({ user: 1, followUpDate: 1 });
 
-// Prevents model recompilation errors during Next.js development reloads.
+// Reuses the existing model when available, preventing
+// OverwriteModelError during Next.js development reloads.
 const Application =
   mongoose.models.Application ||
   mongoose.model<IApplication>("Application", applicationSchema);

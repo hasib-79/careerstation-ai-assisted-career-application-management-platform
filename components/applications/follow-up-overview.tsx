@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 
@@ -30,15 +29,19 @@ export default function FollowUpOverview({
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // Define the seven-day window used to limit the Upcoming group.
   const nextWeek = new Date(today);
   nextWeek.setDate(nextWeek.getDate() + 7);
 
+  // Keep only applications with follow-up dates and sort them chronologically.
   const followUpApplications = applications
     .filter((application) => application.followUpDate)
     .sort((a, b) =>
       a.followUpDate!.localeCompare(b.followUpDate!)
     );
 
+  // Build separate groups using the shared follow-up status utility
+  // so dashboard categories follow the same date rules as other components.
   const groups: FollowUpGroup[] = [
     {
       title: "Overdue",
@@ -67,6 +70,7 @@ export default function FollowUpOverview({
 
         if (status !== "Upcoming") return false;
 
+        // Exclude follow-ups beyond the dashboard's seven-day preview window.
         const date = new Date(`${application.followUpDate}T00:00:00`);
 
         return date <= nextWeek;
@@ -74,6 +78,7 @@ export default function FollowUpOverview({
     },
   ];
 
+  // Count only applications included in the three dashboard groups.
   const totalFollowUps = groups.reduce(
     (total, group) => total + group.applications.length,
     0
@@ -144,6 +149,7 @@ export default function FollowUpOverview({
                 </p>
               ) : (
                 <div className="space-y-3">
+                  {/* Show up to four records per group to keep the dashboard preview compact. */}
                   {group.applications.slice(0, 4).map((application) => (
                     <Link
                       key={application.id}
@@ -168,6 +174,7 @@ export default function FollowUpOverview({
                     </Link>
                   ))}
 
+                  {/* Link to the full tracker when a group contains more than the preview limit. */}
                   {group.applications.length > 4 && (
                     <Link
                       href="/applications"

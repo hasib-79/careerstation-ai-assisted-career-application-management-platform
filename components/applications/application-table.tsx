@@ -1,4 +1,3 @@
-
 import {
   CalendarDays,
   UserRound,
@@ -22,6 +21,8 @@ function formatDate(date?: string) {
     return "—";
   }
 
+  // Parse date-only values at midnight to avoid timezone shifts
+  // displaying a different calendar date.
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -34,6 +35,8 @@ function getContactLabel(application: JobApplication) {
     return "No contact added";
   }
 
+  // Prefer the person's name; fall back to the contact category
+  // when no individual contact name has been provided.
   if (application.contactName) {
     return application.contactName;
   }
@@ -179,6 +182,7 @@ export default function ApplicationTable({
                   </td>
 
                   <td className="px-4 py-4">
+                    {/* Reuse shared badge components to keep status and follow-up indicators consistent across the application. */}
                     <ApplicationStatusBadge
                       status={application.status}
                     />

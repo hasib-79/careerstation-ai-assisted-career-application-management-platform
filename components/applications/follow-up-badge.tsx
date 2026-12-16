@@ -8,6 +8,7 @@ type FollowUpBadgeProps = {
   followUpDate?: string;
 };
 
+// Keep visual styles centralized for each possible follow-up state.
 const statusStyles = {
   Overdue: "bg-red-50 text-red-700",
   Today: "bg-amber-50 text-amber-700",
@@ -17,8 +18,10 @@ const statusStyles = {
 export default function FollowUpBadge({
   followUpDate,
 }: FollowUpBadgeProps) {
+  // Delegate date comparison logic to the shared follow-up utility.
   const status = getFollowUpStatus(followUpDate);
 
+  // Do not render a badge when no follow-up date is available.
   if (!status) return null;
 
   return (

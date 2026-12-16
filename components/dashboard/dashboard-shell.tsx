@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -51,6 +50,7 @@ function getUserInitials(name?: string | null, email?: string | null) {
 
     const parts = value.split(/\s+/).filter(Boolean);
 
+    // Use the first and last initials for multi-part names.
     if (parts.length > 1) {
         return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
     }
@@ -93,6 +93,7 @@ function Sidebar({
 
             onNavigate?.();
 
+            // Replace the current history entry and refresh server-rendered session data.
             router.replace("/sign-in");
             router.refresh();
         } catch {
@@ -129,6 +130,7 @@ function Sidebar({
                     {navigation.map((item) => {
                         const Icon = item.icon;
 
+                        // Highlight the link matching the current route.
                         const isActive = item.href === pathName;
 
                         return (
@@ -239,7 +241,7 @@ export default function DashboardShell({
                             className="absolute inset-0 bg-slate-950/30"
                         />
 
-                        {/* Pass a callback so the sidebar can close the drawer after navigation */}
+                        {/* Reuse the same sidebar component and close it after navigation */}
                         <div className="absolute inset-y-0 left-0">
                             <Sidebar onNavigate={() => setMobileMenuOpen(false)} />
                         </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -41,8 +40,10 @@ async function readApiResponse(response: Response): Promise<ApiResponse> {
 }
 
 export default function SavedCVList({ versions }: SavedCVListProps) {
+    // Keep the displayed list in local state so successful deletions update the UI immediately.
     const [savedVersions, setSavedVersions] = useState(versions);
 
+    // Track which CV preview is expanded; null means all previews are collapsed.
     const [expandedVersionId, setExpandedVersionId] = useState<string | null>(
         null
     );
@@ -71,10 +72,12 @@ export default function SavedCVList({ versions }: SavedCVListProps) {
                 throw new Error(data.message || "Unable to delete CV version.");
             }
 
+            // Remove the version locally only after the server confirms deletion.
             setSavedVersions((current) =>
                 current.filter((version) => version.id !== versionId)
             );
 
+            // Also close the preview if the deleted version was currently expanded.
             if (expandedVersionId === versionId) {
                 setExpandedVersionId(null);
             }
@@ -85,6 +88,7 @@ export default function SavedCVList({ versions }: SavedCVListProps) {
                     : "Something went wrong while deleting this CV version."
             );
         } finally {
+            // Clear the loading state whether the request succeeds or fails.
             setDeletingId(null);
         }
     }

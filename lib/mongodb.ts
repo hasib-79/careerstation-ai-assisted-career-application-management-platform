@@ -15,8 +15,8 @@ declare global {
   var mongoClient: MongoDBCache | undefined;
 }
 
-// Reuse the client during development to avoid creating new connections
-// whenever Next.js reloads server modules.
+// Store the client on the global object so it survives server-module
+// reloads during development instead of opening new connections.
 const cached = global.mongoClient ?? {
   client: null,
 };
@@ -30,4 +30,5 @@ if (!cached.client) {
   cached.client = client;
 }
 
+// Export the default database associated with the configured connection URI.
 export const db = client.db();

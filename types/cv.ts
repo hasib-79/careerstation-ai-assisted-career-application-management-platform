@@ -17,6 +17,7 @@ export type CVPersonalDetails = {
 };
 
 export type CVExperience = {
+  // Stable identifier used to manage repeatable experience entries.
   id: string;
   company: string;
   role: string;
@@ -46,6 +47,11 @@ export type CVProject = {
   contributions: string[];
 };
 
+/**
+ * Defines the supported skill categories.
+ * Keeping these values consistent helps organize skills
+ * throughout the CV builder and generated CV.
+ */
 export type CVSkillCategory =
   | "Programming Languages"
   | "Frameworks & Libraries"
@@ -53,6 +59,7 @@ export type CVSkillCategory =
   | "Tools & Platforms"
   | "Core Concepts";
 
+// Maps each supported skill category to its corresponding list of skills.
 export type CVSkills = Record<CVSkillCategory, string[]>;
 
 export type CVLanguageProficiency =
@@ -110,7 +117,12 @@ export type CVGenerationInput = {
   jobRequirements: string;
 };
 
-
+/**
+ * Represents a saved CV version.
+ * Each version retains a snapshot of the profile and generation
+ * details used to create it, so later profile changes do not
+ * overwrite previously saved CV content.
+ */
 export type CVVersion = {
   id: string;
   title: string;
@@ -120,4 +132,3 @@ export type CVVersion = {
   profile: CVProfile;
   createdAt: string;
 };
-

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -27,10 +26,12 @@ function TechnologiesInput({
   const [value, setValue] = useState(() => technologies.join(", "));
 
   useEffect(() => {
+    // Synchronize the local input when the parent updates the technologies array.
     setValue(technologies.join(", "));
   }, [technologies]);
 
   function handleBlur() {
+    // Convert comma-separated input into a trimmed array when the user leaves the field.
     const parsedTechnologies = value
       .split(",")
       .map((technology) => technology.trim())
@@ -64,6 +65,7 @@ export default function ProjectsSection({
 }: ProjectsSectionProps) {
   function addProject() {
     const newProject: CVProject = {
+      // Give each project a stable identifier for rendering and individual updates.
       id: crypto.randomUUID(),
       title: "",
       subtitle: "",
@@ -76,6 +78,7 @@ export default function ProjectsSection({
     onProjectsChange([...projects, newProject]);
   }
 
+  // Preserve the field's specific TypeScript value type when updating a project.
   function updateProject<K extends keyof CVProject>(
     id: string,
     field: K,
@@ -110,6 +113,7 @@ export default function ProjectsSection({
     const project = projects.find((item) => item.id === projectId);
     if (!project) return;
 
+    // Update only the selected contribution while retaining the other bullets.
     const updatedContributions = project.contributions.map(
       (contribution, contributionIndex) =>
         contributionIndex === index ? value : contribution

@@ -1,4 +1,3 @@
-
 import { connectDB } from "@/lib/db";
 import { getSession } from "@/lib/auth-guard";
 import {
@@ -10,6 +9,7 @@ import Application from "@/models/application.model";
 import { readJsonBody } from "@/lib/read-json-body";
 
 type RouteContext = {
+  // Next.js provides dynamic route parameters asynchronously.
   params: Promise<{ id: string }>;
 };
 
@@ -64,6 +64,7 @@ export async function PATCH(
 
     const { id } = await params;
 
+    // Reject malformed MongoDB ObjectIds before querying the database.
     if (!/^[a-f\d]{24}$/i.test(id)) {
       return Response.json(
         { message: "Invalid application ID." },
@@ -71,6 +72,7 @@ export async function PATCH(
       );
     }
 
+    // Limit the request body size before parsing and validating user input.
     const bodyResult = await readJsonBody(request, 64 * 1024);
 
     if (!bodyResult.success) {
@@ -80,6 +82,7 @@ export async function PATCH(
       );
     }
 
+    // Validate only the fields supplied for this partial update.
     const updateValidation = applicationUpdateSchema.safeParse(
       bodyResult.data
     );
@@ -94,6 +97,7 @@ export async function PATCH(
       );
     }
 
+    // An empty PATCH request would otherwise save the record without changing it.
     if (Object.keys(updateValidation.data).length === 0) {
       return Response.json(
         { message: "No update fields were provided." },
@@ -131,6 +135,8 @@ export async function PATCH(
       notes: application.notes,
     };
 
+    // Merge existing values with the partial update so cross-field rules
+    // are checked against the final application state, not isolated fields.
     const validation = applicationSchema.safeParse({
       ...currentData,
       ...updateValidation.data,
@@ -155,6 +161,7 @@ export async function PATCH(
         application: serializeApplication(application),
       },
       {
+        // Application data is private and should not be stored in shared caches.
         headers: {
           "Cache-Control": "private, no-store",
         },
@@ -188,6 +195,7 @@ export async function DELETE(
 
     const { id } = await params;
 
+    // Apply the same ObjectId validation before attempting deletion.
     if (!/^[a-f\d]{24}$/i.test(id)) {
       return Response.json(
         { message: "Invalid application ID." },

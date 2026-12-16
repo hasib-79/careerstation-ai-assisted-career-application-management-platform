@@ -1,4 +1,3 @@
-
 type ReadJsonBodyResult =
   | { success: true; data: unknown }
   | {
@@ -12,6 +11,7 @@ export async function readJsonBody(
   maxBytes: number
 ): Promise<ReadJsonBodyResult> {
   // Reject oversized requests early when Content-Length is available.
+  // This avoids reading a body that already exceeds the configured limit.
   const contentLength = request.headers.get("content-length");
 
   if (contentLength !== null) {
@@ -35,8 +35,12 @@ export async function readJsonBody(
   }
 
   // Read the body as text so we can check its actual byte size.
+  // Content-Length alone is not sufficient because it may be missing
+  // or unreliable, so the body is checked again after reading.
   const text = await request.text();
 
+  // Measure bytes rather than characters to enforce the actual payload limit,
+  // including multi-byte characters such as those in non-English text.
   const actualSize = new TextEncoder().encode(text).byteLength;
 
   if (actualSize > maxBytes) {

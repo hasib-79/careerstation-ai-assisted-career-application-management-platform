@@ -1,4 +1,8 @@
 
+/**
+ * Supported stages of a job application throughout the recruitment process.
+ * Using a union type prevents invalid status values across the application.
+ */
 export type ApplicationStatus =
   | "To Apply"
   | "Applied"
@@ -11,6 +15,7 @@ export type ApplicationStatus =
   | "Withdrawn"
   | "Closed";
 
+/** Defines the available contact roles associated with a job opportunity. */
 export type ContactType =
   | "None"
   | "Recruiter"
@@ -19,6 +24,10 @@ export type ContactType =
   | "Referral"
   | "Other";
 
+/**
+ * Represents a job application and the information needed to track
+ * its progress, associated contacts, and follow-up activities.
+ */
 export interface JobApplication {
   id: string;
   company: string;

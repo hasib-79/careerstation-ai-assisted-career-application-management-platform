@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -74,6 +73,7 @@ const personalFields: {
 export default function CVBuilderForm() {
   const [hasLoadError, setHasLoadError] = useState(false);
 
+  // Keep reusable profile information separate from job-specific generation inputs.
   const [generationInput, setGenerationInput] =
     useState<CVGenerationInput>({
       targetRole: "",
@@ -94,6 +94,8 @@ export default function CVBuilderForm() {
   const [generatedSummary, setGeneratedSummary] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
 
+  // Keep the latest source data accessible to asynchronous callbacks without
+  // relying on the state values captured when a request originally started.
   const latestGenerationData = useRef({
     profile,
     generationInput,
@@ -104,6 +106,8 @@ export default function CVBuilderForm() {
     generationInput,
   };
 
+  // A generated summary is tied to its source profile and target role.
+  // Clear it whenever either changes to prevent saving an outdated summary.
   useEffect(() => {
     setGeneratedSummary("");
   }, [profile, generationInput]);
@@ -132,6 +136,7 @@ export default function CVBuilderForm() {
       }
     }
 
+    // Load the signed-in user's saved profile when the builder mounts.
     void loadProfile();
   }, []);
 
@@ -146,6 +151,8 @@ export default function CVBuilderForm() {
       generationInput,
     };
 
+    // Preserve the exact inputs used for this request so its response can
+    // be checked against the latest form data before updating the UI.
     const requestSnapshot = JSON.stringify(requestData);
 
     try {
@@ -224,6 +231,7 @@ export default function CVBuilderForm() {
         throw new Error(data.message || "Unable to save CV profile.");
       }
 
+      // Use the server-returned profile if it differs from the submitted data.
       if (
         data.profile &&
         JSON.stringify(data.profile) !== JSON.stringify(profile)
@@ -244,6 +252,8 @@ export default function CVBuilderForm() {
   }
 
   async function handleSaveVersion() {
+    // A saved version must contain enough job-specific information to identify
+    // the target role and a reviewed summary tailored to that role.
     if (!generationInput.targetRole.trim()) {
       setError("Please enter a target job role.");
       return;
@@ -547,6 +557,9 @@ export default function CVBuilderForm() {
           </div>
         </div>
       </div>
+
+      {/* Keep the preview outside the form controls so it remains visible
+          independently of the editing and saving interface. */}
       <div className="cv-print-area">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">

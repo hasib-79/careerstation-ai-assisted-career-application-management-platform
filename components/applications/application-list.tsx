@@ -32,7 +32,8 @@ const ITEMS_PER_PAGE = 10;
 export default function ApplicationList({
   applications: initialApplications,
 }: ApplicationListProps) {
-  // The parent owns the current client-side copy of the server records.
+  // Maintain a client-side copy so successful API operations can update
+  // the displayed records without requiring a full page reload.
   const [applications, setApplications] = useState(initialApplications);
 
   const [search, setSearch] = useState("");
@@ -49,10 +50,13 @@ export default function ApplicationList({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
 
+  // Return to the first page whenever filters change so the user
+  // does not remain on a page that may no longer contain results.
   useEffect(() => {
     setCurrentPage(1);
   }, [search, status, applied, sort]);
 
+  // Recalculate the filtered and sorted list only when its dependencies change.
   const filteredApplications = useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
 
@@ -90,10 +94,12 @@ export default function ApplicationList({
     });
   }, [applications, search, status, applied, sort]);
 
+  // Calculate pagination from the filtered result count, not the full list.
   const totalPages = Math.ceil(
     filteredApplications.length / ITEMS_PER_PAGE
   );
 
+  // Slice the filtered list to display only the records for the current page.
   const paginatedApplications = filteredApplications.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
@@ -104,10 +110,13 @@ export default function ApplicationList({
     setCurrentPage((page) => Math.min(page, Math.max(totalPages, 1)));
   }, [totalPages]);
 
+  // Handle responses that do not contain valid JSON without breaking
+  // the rest of the component's error-handling flow.
   async function readApiResponse(response: Response): Promise<ApiResponse> {
     return response.json().catch(() => ({}));
   }
 
+  // Support the different error response formats returned by the API.
   function getErrorMessage(data: ApiResponse, fallback: string) {
     return data.message || data.error || fallback;
   }
@@ -134,6 +143,8 @@ export default function ApplicationList({
       notes: updatedApplication.notes ?? "",
     };
 
+    // Use the record-specific endpoint for edits and the collection endpoint
+    // for new applications.
     const response = await fetch(
       isEditing ? `/api/applications/${id}` : "/api/applications",
       {
@@ -153,6 +164,7 @@ export default function ApplicationList({
       );
     }
 
+    // Use the server-returned record so the UI reflects the persisted data.
     if (!data.application) {
       throw new Error("The server did not return the saved application.");
     }
@@ -161,6 +173,7 @@ export default function ApplicationList({
 
     setApplications((current) => {
       if (isEditing) {
+        // Replace only the matching record when editing.
         return current.map((application) =>
           application.id === savedApplication.id
             ? savedApplication
@@ -168,6 +181,7 @@ export default function ApplicationList({
         );
       }
 
+      // Add newly created applications to the beginning of the list.
       return [savedApplication, ...current];
     });
 
@@ -186,6 +200,8 @@ export default function ApplicationList({
     setIsFormOpen(true);
   }
 
+  // Clear the selected record as well as closing the form so the next
+  // time it opens, it starts in the correct add or edit mode.
   function closeForm() {
     setIsFormOpen(false);
     setEditingApplication(undefined);
@@ -196,6 +212,7 @@ export default function ApplicationList({
       `Are you sure you want to delete the application for ${application.role} at ${application.company}?`
     );
 
+    // Avoid starting another deletion while one is already in progress.
     if (!confirmed || deletingId) return;
 
     setDeletingId(application.id);
@@ -231,6 +248,7 @@ export default function ApplicationList({
           : "Something went wrong while deleting the application."
       );
     } finally {
+      // Release the deletion lock whether the request succeeds or fails.
       setDeletingId(null);
     }
   }

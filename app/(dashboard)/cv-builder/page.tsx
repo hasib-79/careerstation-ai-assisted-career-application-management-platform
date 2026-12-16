@@ -1,4 +1,3 @@
-
 import CVBuilderForm from "@/components/cv-builder/cv-builder-form";
 
 // CV Builder requires request-time authentication and database access.

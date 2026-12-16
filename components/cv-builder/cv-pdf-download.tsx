@@ -1,4 +1,3 @@
-
 "use client";
 
 import { PDFDownloadLink } from "@react-pdf/renderer";
@@ -18,6 +17,7 @@ export default function CVPDFDownload({
   summary,
   targetRole,
 }: CVPDFDownloadProps) {
+  // Sanitize the candidate's name to create a filesystem-friendly PDF filename.
   const fileName = `${profile.personalDetails.fullName || "professional"}-cv`
     .trim()
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")

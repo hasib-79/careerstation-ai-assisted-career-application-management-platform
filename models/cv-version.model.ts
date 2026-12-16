@@ -1,4 +1,3 @@
-
 import mongoose, { Schema } from "mongoose";
 
 import type { CVProfile } from "@/types/cv";
@@ -50,20 +49,24 @@ const cvVersionSchema = new Schema<ICVVersion>(
     },
 
     // Store a complete copy of the profile at generation time.
-    // This snapshot is independent of the reusable CV profile.
+    // This snapshot is independent of the reusable CV profile, so
+    // future profile edits do not change previously saved CV versions.
     profile: {
       type: Schema.Types.Mixed,
       required: true,
     },
   },
   {
+    // Automatically maintains createdAt and updatedAt timestamps.
     timestamps: true,
   }
 );
 
-// Optimizes retrieving a user's versions, newest first.
+// Supports user-scoped retrieval while keeping the newest versions first.
 cvVersionSchema.index({ user: 1, createdAt: -1 });
 
+// Reuse the registered model during Next.js development reloads
+// to avoid Mongoose OverwriteModelError.
 const CVVersionModel =
   mongoose.models.CVVersion ||
   mongoose.model<ICVVersion>("CVVersion", cvVersionSchema);

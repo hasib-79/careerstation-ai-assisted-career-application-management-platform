@@ -1,8 +1,9 @@
-
 import type { CVProfile } from "@/types/cv";
 
 /**
  * Returns a fresh empty profile for a new CV Builder session.
+ * Each call creates independent objects and arrays so changes to one
+ * profile do not affect another.
  */
 export function createEmptyCVProfile(): CVProfile {
   return {

@@ -62,6 +62,7 @@ export default function ApplicationFilters({
               id="status-filter"
               value={status}
               onChange={(event) =>
+                // Keep the selected value aligned with the application's status type.
                 onStatusChange(
                   event.target.value as ApplicationStatus | "All"
                 )
@@ -93,6 +94,7 @@ export default function ApplicationFilters({
               id="applied-filter"
               value={applied}
               onChange={(event) =>
+                // Restrict the selection to the supported applied-filter options.
                 onAppliedChange(event.target.value as AppliedFilter)
               }
               className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:min-w-36"
@@ -115,6 +117,7 @@ export default function ApplicationFilters({
               id="sort-filter"
               value={sort}
               onChange={(event) =>
+                // Keep sorting limited to the two supported date orders.
                 onSortChange(event.target.value as SortOption)
               }
               className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:min-w-36"

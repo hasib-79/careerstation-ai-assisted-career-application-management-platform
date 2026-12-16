@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { CVAdditionalItem } from "@/types/cv";
@@ -20,6 +19,8 @@ type AdditionalSectionsProps = {
   onSectionsChange: (sections: AdditionalSections) => void;
 };
 
+// Shared configuration allows the same form UI to render different
+// optional CV sections without duplicating their implementation.
 const sectionConfig: {
   key: AdditionalSectionKey;
   title: string;
@@ -64,6 +65,7 @@ export default function AdditionalSections({
 }: AdditionalSectionsProps) {
   function addItem(section: AdditionalSectionKey) {
     const newItem: CVAdditionalItem = {
+      // Stable IDs keep dynamically added entries identifiable during updates and removal.
       id: crypto.randomUUID(),
       title: "",
       organization: "",
@@ -72,6 +74,7 @@ export default function AdditionalSections({
       url: "",
     };
 
+    // Create a new sections object and append the entry without mutating existing state.
     onSectionsChange({
       ...sections,
       [section]: [...sections[section], newItem],
@@ -84,6 +87,7 @@ export default function AdditionalSections({
     field: K,
     value: CVAdditionalItem[K]
   ) {
+    // Update only the matching entry while preserving all other sections and entries.
     onSectionsChange({
       ...sections,
       [section]: sections[section].map((item) =>
@@ -93,6 +97,7 @@ export default function AdditionalSections({
   }
 
   function removeItem(section: AdditionalSectionKey, id: string) {
+    // Filter out the selected entry without modifying the original array.
     onSectionsChange({
       ...sections,
       [section]: sections[section].filter((item) => item.id !== id),

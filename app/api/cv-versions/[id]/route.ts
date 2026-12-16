@@ -24,6 +24,7 @@ export async function DELETE(
       );
     }
 
+    // Next.js route parameters are asynchronous and must be awaited.
     const { id } = await params;
 
     // Reject malformed MongoDB document IDs before querying the database.
@@ -54,6 +55,7 @@ export async function DELETE(
         message: "CV version deleted successfully.",
       },
       {
+        // Prevent deletion responses containing private user-specific data from being cached.
         headers: {
           "Cache-Control": "private, no-store",
         },

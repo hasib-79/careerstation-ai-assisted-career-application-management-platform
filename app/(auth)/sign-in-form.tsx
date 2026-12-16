@@ -26,12 +26,14 @@ export default function SignInForm() {
         setIsLoading(true);
 
         try {
+            // Delegate credential verification and session creation to Better Auth.
             const { error } = await authClient.signIn.email({
                 email,
                 password,
             });
 
             if (error) {
+                // Display the authentication failure without exposing internal details.
                 setError(error.message || "Invalid email or password.");
                 return;
             }
@@ -41,11 +43,14 @@ export default function SignInForm() {
             setPassword("");
 
             // A successful sign-in establishes a session in the browser.
+            // Refresh server-rendered components so they can read the new session.
             router.push("/");
             router.refresh();
         } catch {
+            // Handle unexpected failures that occur outside the normal auth response.
             setError("Something went wrong. Please try again.");
         } finally {
+            // Restore the submit button whether sign-in succeeds or fails.
             setIsLoading(false);
         }
     }

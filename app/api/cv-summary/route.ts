@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -12,6 +11,7 @@ import {
   cvProfileSchema,
 } from "@/lib/validations/cv";
 
+// Validate both parts of the request before passing user-provided data to the AI service.
 const summaryRequestSchema = z.object({
   profile: cvProfileSchema,
   generationInput: cvGenerationInputSchema,
@@ -22,6 +22,7 @@ const SUMMARY_REQUEST_LIMIT = 5;
 const SUMMARY_WINDOW_MS = 60 * 1000;
 const MAX_SUMMARY_LENGTH = 1500;
 
+// Enforce a consistent output format and prevent excessively long AI-generated summaries.
 const summaryOutputSchema = z
   .string()
   .trim()
@@ -113,6 +114,7 @@ export async function POST(request: Request) {
     }
 
     // 4. Apply a per-user rate limit to expensive AI requests.
+    // Using the authenticated user ID keeps each user's quota separate.
     const rateLimit = await checkRateLimit(
       `cv-summary:${session.user.id}`,
       SUMMARY_REQUEST_LIMIT,
@@ -146,7 +148,8 @@ export async function POST(request: Request) {
 
     const { profile, generationInput } = validation.data;
 
-    // Send only information relevant to writing a professional summary.
+    // Send only information relevant to writing a professional summary,
+    // excluding direct contact details and other unnecessary profile fields.
     const candidateProfile = {
       hasProfessionalExperience: !profile.noProfessionalExperience,
       experience: profile.experience,
@@ -179,6 +182,7 @@ export async function POST(request: Request) {
     });
 
     // 7. Validate the AI-generated output before returning it.
+    // Treat provider output as untrusted data, just like incoming request data.
     const summaryValidation = summaryOutputSchema.safeParse(
       response.text ?? ""
     );

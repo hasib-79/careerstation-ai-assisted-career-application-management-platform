@@ -1,4 +1,3 @@
-
 import { db } from "@/lib/mongodb";
 
 type RateLimitRecord = {
@@ -21,6 +20,8 @@ let indexPromise: Promise<string> | null = null;
 
 async function ensureRateLimitIndex() {
   if (!indexPromise) {
+    // MongoDB automatically removes expired rate-limit records,
+    // preventing this collection from growing indefinitely.
     indexPromise = collection.createIndex(
       { resetAt: 1 },
       { expireAfterSeconds: 0 }
@@ -30,6 +31,7 @@ async function ensureRateLimitIndex() {
   try {
     await indexPromise;
   } catch (error) {
+    // Allow a later request to retry index creation if it initially fails.
     indexPromise = null;
     throw error;
   }
@@ -43,6 +45,7 @@ export async function checkRateLimit(
   await ensureRateLimitIndex();
 
   // MongoDB update pipelines make counter increments atomic.
+  // Each key maintains its own counter and expiration window.
   const updatePipeline = [
     {
       $set: {
@@ -84,6 +87,7 @@ export async function checkRateLimit(
     );
   } catch (error) {
     // Handle simultaneous first requests that race to create the same record.
+    // The retry updates the record created by the competing request.
     if (
       typeof error === "object" &&
       error !== null &&
@@ -110,6 +114,8 @@ export async function checkRateLimit(
   const remaining = Math.max(0, limit - record.count);
 
   return {
+    // The request that reaches the configured limit is allowed;
+    // subsequent requests are rejected until the window resets.
     allowed: record.count <= limit,
     remaining,
     retryAfterSeconds: Math.max(

@@ -1,4 +1,3 @@
-
 import mongoose, { Schema } from "mongoose";
 
 import type {
@@ -30,6 +29,8 @@ const personalDetailsSchema = new Schema(
   { _id: false }
 );
 
+// Each repeatable CV section uses a stable ID from the application
+// instead of a separate MongoDB subdocument ID.
 const experienceSchema = new Schema<CVExperience>(
   {
     id: { type: String, required: true },
@@ -111,6 +112,7 @@ const additionalItemSchema = new Schema<CVAdditionalItem>(
 const cvProfileSchema = new Schema<ICVProfile>(
   {
     // Better Auth user IDs are strings, so we store the owner ID as a string.
+    // The unique constraint enforces one reusable CV profile per user.
     user: { type: String, required: true, unique: true },
 
     personalDetails: {
@@ -128,6 +130,8 @@ const cvProfileSchema = new Schema<ICVProfile>(
     education: { type: [educationSchema], default: [] },
     projects: { type: [projectSchema], default: [] },
 
+    // Skills are grouped by predefined categories to keep profile data
+    // consistent with the CV builder and generated CV layout.
     skills: {
       "Programming Languages": { type: [String], default: [] },
       "Frameworks & Libraries": { type: [String], default: [] },
@@ -146,6 +150,8 @@ const cvProfileSchema = new Schema<ICVProfile>(
   { timestamps: true }
 );
 
+// Reuse the registered model during Next.js development reloads
+// to avoid Mongoose OverwriteModelError.
 const CVProfileModel =
   mongoose.models.CVProfile ||
   mongoose.model<ICVProfile>("CVProfile", cvProfileSchema);

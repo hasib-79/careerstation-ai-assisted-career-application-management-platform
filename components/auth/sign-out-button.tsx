@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -23,11 +24,16 @@ export default function SignOutButton() {
         return;
       }
 
+      // Replace the current history entry so the user does not return
+      // to the protected page by navigating back after signing out.
       router.replace("/sign-in");
+
+      // Refresh server-rendered content so it reflects the updated session.
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
+      // Reset the loading state whether sign-out succeeds or fails.
       setIsLoading(false);
     }
   }

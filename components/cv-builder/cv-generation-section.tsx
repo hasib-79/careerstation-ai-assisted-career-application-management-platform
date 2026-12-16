@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { CVGenerationInput } from "@/types/cv";
@@ -12,6 +11,7 @@ export default function CVGenerationSection({
   value,
   onChange,
 }: CVGenerationSectionProps) {
+  // Update one generation field while preserving the other field's value.
   function updateField<K extends keyof CVGenerationInput>(
     field: K,
     newValue: CVGenerationInput[K]

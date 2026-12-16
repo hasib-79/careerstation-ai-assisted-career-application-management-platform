@@ -162,6 +162,8 @@ function parseSkillInput(
     if (!matchedSkill) {
       // Allow a single custom skill, including a multi-word name.
       if (parsed.length === 0) {
+        // Avoid accepting an entire input as a custom skill when it contains
+        // a known skill alongside an unrecognized entry.
         const containsKnownSkill = options.some((skill) =>
           new RegExp(
             `(^|\\s)${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`,
@@ -192,6 +194,8 @@ export default function SkillsSection({
   skills,
   onSkillsChange,
 }: SkillsSectionProps) {
+  // Keep separate input values for each category so typing in one field
+  // does not overwrite another category's unfinished input.
   const [skillInputs, setSkillInputs] = useState<
     Record<CVSkillCategory, string>
   >({
@@ -202,6 +206,7 @@ export default function SkillsSection({
     "Core Concepts": "",
   });
 
+  // Store validation errors by category so each field can show its own error.
   const [skillErrors, setSkillErrors] = useState<
     Partial<Record<CVSkillCategory, string>>
   >({});
@@ -233,6 +238,7 @@ export default function SkillsSection({
         )
     );
 
+    // Update only the selected category while preserving all other skills.
     if (uniqueNewSkills.length > 0) {
       onSkillsChange({
         ...skills,
@@ -240,6 +246,7 @@ export default function SkillsSection({
       });
     }
 
+    // Clear the input and its error after successfully processing the entry.
     setSkillInputs((current) => ({
       ...current,
       [category]: "",
@@ -252,6 +259,7 @@ export default function SkillsSection({
   }
 
   function removeSkill(category: CVSkillCategory, skillToRemove: string) {
+    // Remove only the selected skill without modifying other categories.
     onSkillsChange({
       ...skills,
       [category]: skills[category].filter(
@@ -300,6 +308,7 @@ export default function SkillsSection({
                     [category]: event.target.value,
                   }));
 
+                  // Remove the previous error as the user edits the input.
                   setSkillErrors((current) => ({
                     ...current,
                     [category]: "",
